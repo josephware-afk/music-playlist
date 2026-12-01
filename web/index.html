@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playlist Hub</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">&#9835; Playlist<span>Hub</span></div>
+  <input id="search" type="search" placeholder="Search your playlist...  ( press / )" autocomplete="off">
+  <div class="searchbtns">
+    <button id="deviceBtn" class="btn primary" title="Find songs saved on this device">&#128193; Search my device</button>
+    <button id="onlineBtn" class="btn primary" title="Find songs on the internet">&#127760; Search online</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ NOW PLAYING ============ -->
+  <section class="player card">
+    <div class="cover-wrap">
+      <div id="cover" class="cover"><span id="coverLetter">&#9835;</span></div>
+    </div>
+    <h2 id="npTitle">Pick a song to start</h2>
+    <p id="npArtist">Click any song in the playlist</p>
+
+    <canvas id="viz" width="600" height="110"></canvas>
+
+    <div class="seek">
+      <span id="tCur">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0">
+      <span id="tDur">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="shuffleBtn" class="icon" title="Shuffle play (S)">&#128256;</button>
+      <button id="prevBtn" class="icon big" title="Previous (Left arrow)">&#9198;</button>
+      <button id="playBtn" class="icon play" title="Play / Pause (Space)">&#9654;</button>
+      <button id="nextBtn" class="icon big" title="Next (Right arrow)">&#9197;</button>
+      <button id="repeatBtn" class="icon" title="Repeat (R)">&#128257;</button>
+    </div>
+
+    <div class="vol">
+      <button id="muteBtn" class="icon small" title="Mute (M)">&#128266;</button>
+      <input id="vol" type="range" min="0" max="100" value="70">
+    </div>
+    <p class="hint">Space play/pause &middot; &larr; &rarr; prev/next &middot; &uarr; &darr; volume &middot; S shuffle &middot; R repeat</p>
+  </section>
+
+  <!-- ============ PLAYLIST ============ -->
+  <section class="list card">
+    <div class="list-head">
+      <div id="chips" class="chips"></div>
+    </div>
+    <div id="stats" class="stats"></div>
+    <ul id="songList"></ul>
+    <p id="empty" class="empty" hidden>No songs match. Try another search or add one!</p>
+  </section>
+</main>
+
+<!-- ============ ADD SONG DIALOG ============ -->
+<dialog id="dlg">
+  <form id="addForm" autocomplete="off">
+    <h3 id="dlgTitle">Add a song</h3>
+    <label>Title *<input id="fTitle" required maxlength="80"></label>
+    <label>Artist<input id="fArtist" maxlength="60"></label>
+    <div class="row2">
+      <label>Genre<input id="fGenre" list="genres" maxlength="30"></label>
+      <label>Length (m:ss)<input id="fDur" value="3:00" pattern="\d{1,3}(:[0-5]?\d)?"></label>
+    </div>
+    <datalist id="genres">
+      <option>Afrobeats</option><option>Highlife</option><option>Lo-fi</option><option>Jazz</option>
+      <option>Synthwave</option><option>Soul</option><option>Chill</option><option>Gospel</option><option>Hip-hop</option>
+    </datalist>
+    <div class="row2">
+      <label>Add where
+        <select id="fWhere">
+          <option value="end">At the end (tail)</option>
+          <option value="start">At the start (head)</option>
+          <option value="position">At position...</option>
+          <option value="after" id="optAfter" hidden>After the chosen song</option>
+        </select>
+      </label>
+      <label>Position (1, 2, 3...)<input id="fPos" type="number" min="1" value="1" disabled></label>
+    </div>
+    <label>Audio file (optional)
+      <input id="fFile" type="file" accept="audio/*">
+    </label>
+    <small class="note">With a file, your real music plays. Without one, the app plays a generated tune so you can still try everything.</small>
+    <div class="dlg-actions">
+      <button type="button" id="cancelBtn" class="btn ghost">Cancel</button>
+      <button type="submit" class="btn primary">Add to playlist</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ============ DEVICE SEARCH DIALOG ============ -->
+<dialog id="deviceDlg" class="wide">
+  <h3>&#128193; Search my device</h3>
+  <div class="pickrow">
+    <label class="btn primary pick">Choose music files<input id="dFiles" class="vh" type="file" accept="audio/*" multiple></label>
+    <label class="btn ghost pick" id="dFolderLbl">Choose a folder<input id="dFolder" class="vh" type="file" webkitdirectory multiple></label>
+  </div>
+  <small class="note">A web page cannot scan your whole disk, so pick files or a folder, then search them by name. Nothing is uploaded: the songs stay on your device.</small>
+  <form id="deviceForm" class="osearch" autocomplete="off">
+    <input id="dQuery" type="search" placeholder="Filter by song or artist name..." maxlength="100">
+  </form>
+  <div id="dStatus" class="ostatus"></div>
+  <ul id="dResults"></ul>
+  <div class="dlg-actions"><button type="button" id="dClose" class="btn ghost">Close</button></div>
+</dialog>
+
+<!-- ============ ONLINE SEARCH DIALOG ============ -->
+<dialog id="onlineDlg" class="wide">
+  <h3>&#127760; Find songs online</h3>
+  <form id="onlineForm" class="osearch" autocomplete="off">
+    <input id="oQuery" type="search" placeholder="Song, artist or album..." required minlength="2" maxlength="100">
+    <button type="submit" class="btn primary">Search</button>
+  </form>
+  <small class="note">Results come from the iTunes catalogue. Every song plays a 30-second preview.</small>
+  <div id="oStatus" class="ostatus"></div>
+  <ul id="oResults"></ul>
+  <div class="dlg-actions"><button type="button" id="oClose" class="btn ghost">Close</button></div>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
